@@ -62,6 +62,7 @@ VARS = {
     b"beetle_psx_hw_cd_fastload": b"2x(native)",
     b"beetle_psx_hw_cdimagecache": b"enabled",
 }
+VARS.update(tuple(x.encode() for x in a.split('=')) for a in filter(None,os.environ.get('EVARS','').split(',')))
 unknown_keys = set()
 
 def log(*a):

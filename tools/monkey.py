@@ -6,7 +6,7 @@ from PIL import Image
 from keystone import *
 ks=Ks(KS_ARCH_MIPS,KS_MODE_MIPS32|KS_MODE_LITTLE_ENDIAN)
 T=float(sys.argv[1]);ST=[a for a in sys.argv[2:] if '=' not in a];OPT=dict(a.split('=') for a in sys.argv[2:] if '=' in a)
-P=range(48620,48626);
+P=[int(x) for x in os.environ.get('PORTS','48620 48621 48622').split()]
 if 'port' not in OPT:
     import subprocess
     for q in [subprocess.Popen([sys.executable]+sys.argv+['port=%d'%p]) for p in P]: q.wait()

@@ -1,7 +1,7 @@
 """par.py 출력 명령… : p.py와 같은 명령을 load: 기준으로 잘라 에뮬 6개(46840~46845)에 병렬 실행, 장면을 순서대로 모음.  par.py start|stop"""
 import sys,os,subprocess;sys.path.insert(0,'tools')
 from concurrent.futures import ThreadPoolExecutor as T
-P=[int(x) for x in os.environ.get('PORTS','48620 48621 48622 48623 48624 48625').split()];N=len(P);import boot
+P=[int(x) for x in os.environ.get('PORTS','48620 48621 48622').split()];N=len(P);import boot
 if sys.argv[1]=='start':
     with T(N) as x: list(x.map(lambda p:(boot.stop(p),boot.start('Nobunaga no Yabou - Returns (Korean).cue',p)),P))
     sys.exit()
