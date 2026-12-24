@@ -72,12 +72,13 @@ if __name__=='__main__':
             for k in range(1,5): W2(0x8005d9a6+4*k+(0 if att else 2),0)
             if att: [W2(0x8005dab4+2*i,9999) for i in range(17) if o[i] not in ME]   # 군량이 하루 만에 바닥남
             else: W2(0x800781d0,9999)
-        else:
+        elif mode=='lose':
             for k in range(5): W2(0x8005d9a6+4*k+(2 if att else 0),0)
         bt=[i for i,x in enumerate((212,244,276,308)) if np.percentile(v[18:27,x-12:x+13,0],70)>205]
-        if bt and cc>=0 and random.random()<.7:
+        if bt and cc>=0 and random.random()<(.2 if mode=='free' else .7):
             for _ in range(3-bt[0]): tap('right',15)
             tap('a',30);continue
+        if mode=='free' and random.random()<.5: tap(random.choice(['up','down','left','right']),18)
         if same>=3:
             tap(random.choice(['b','b','up','down','left','right']),20)
         tap('a',30);continue
@@ -90,7 +91,7 @@ if __name__=='__main__':
                 for off,x in ((0x44,300),(0x66,150),(0x88,150),(0xaa,150),(0xcc,80),(0xee,90),(0x198,900),(0x1ba,900)): W2(0x8005da70+off+2*cc,x)
                 for i in range(17):
                     if o[i] not in ME: W2(0x8005da70+0x44+2*i,5)
-            elif mode!='win': W2(0x8005da70+0x44+2*cc,0)
+            elif mode=='lose': W2(0x8005da70+0x44+2*cc,0)
             e.run(3)
             def goto(t):
                 for _ in range(14):
@@ -104,6 +105,23 @@ if __name__=='__main__':
                     q=buf.find(ch,q)
                     if q<0: return 0
                 return 1
+            if mode=='free':
+                if OPT.get('keep') and my:
+                    for off,x in ((0x44,120),(0x198,200),(0x1ba,200)): W2(0x8005da70+off+2*cc,x)
+                for _ in range(2): tap('b',25)
+                t=random.choice([0,0,1,1,1,2,2,3,4,5]) if turn%6 else 5
+                if goto(t):
+                    tap('a',40)
+                    if t==5: tap('a',50)
+                    elif t==4: tap('a',40)      # 기능: 메시지 속도만
+                    else:
+                        for _ in range(random.randrange(6)): tap('down',15)
+                        tap('a',50)
+                        for _ in range(random.randrange(4,9)):
+                            if random.random()<.3: tap(random.choice(['down','right','up']),15)
+                            if random.random()<.45: tap('up',15)
+                            tap('a',45)
+                continue
             if mode=='win' and my and TRY.get((cc,season()),0)<2:
                 TRY[cc,season()]=TRY.get((cc,season()),0)+1
                 for _ in range(2): tap('b',25)

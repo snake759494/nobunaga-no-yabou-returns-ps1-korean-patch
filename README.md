@@ -1,10 +1,10 @@
 # 노부나가의 야망 리턴즈 (PS1) 비공식 한글패치
 
-PS1 일본판 **信長の野望リターンズ (SLPS-00423)** 비공식 한국어 패치입니다. 모든 문장을 직접 번역했습니다. (v1.0, 2026-12-24)
+PS1 일본판 **信長の野望リターンズ (SLPS-00423)** 비공식 한국어 패치입니다. 모든 문장을 직접 번역했습니다. (v1.1, 2026-12-24)
 
 **[패치 다운로드](../../releases/latest)** · [기술 설명](docs/TECHNICAL.md) · [재빌드](docs/BUILD.md) · [변경 기록](CHANGELOG.md) · [권리 안내](RIGHTS.md)
 
-릴리즈에는 패치 파일 `Nobunaga_no_Yabou_Returns_PS1_KO_v1.0.xdelta` (약 12MB, 무압축) 하나만 있습니다. 게임 원본과 완성 이미지는 제공하지 않습니다.
+릴리즈에는 패치 파일 `Nobunaga_no_Yabou_Returns_PS1_KO_v1.1.xdelta` (약 12MB, 무압축) 하나만 있습니다. 게임 원본과 완성 이미지는 제공하지 않습니다.
 
 ![타이틀](docs/images/01_title.png)
 
@@ -22,11 +22,11 @@ PS1 일본판 **信長の野望リターンズ (SLPS-00423)** 비공식 한국�
 | 원본 Track 1 MD5 | `19de6d41dbd8e77c74e6f6b937c0beee` |
 | 원본 Track 1 SHA-1 | `7f998cb63c4c8611253606016e5a2f073603ddd6` |
 | 원본 Track 1 SHA-256 | `56a246f86d603b64a1341f92ca46852b36545ccd05fcb830ec18a325155ec323` |
-| xdelta 크기 | 12,253,789 바이트 |
-| xdelta SHA-256 | `21ad082cdac0a86341455dcd2e35b08e50d16a3d435f9f54fdc6ac0596cf48c9` |
+| xdelta 크기 | 12,254,772 바이트 |
+| xdelta SHA-256 | `6acc29a703f6a14e5fedacb3d18b227e781d194d94e647fd79caff7e473f5486` |
 | 결과 Track 1 크기 | 57,591,072 바이트 (원본과 같음) |
-| 결과 Track 1 MD5 | `b71e806904af92bd64338d5077ed4ca5` |
-| 결과 Track 1 SHA-256 | `b87a19a15da5bfd12646204a07bae9bab337686838af5346d0d9295b3fbaa043` |
+| 결과 Track 1 MD5 | `4bee7062599c102ec36bd161ef5b7183` |
+| 결과 Track 1 SHA-256 | `9bf99cadb417843f53fc4c0c969f6c647ea862fbdba3896abbb938904456c1d8` |
 
 ## 적용 방법
 1. 위 해시와 일치하는 **원본 `.bin`/`.cue`** (트랙 8개)를 준비합니다. CHD·PBP·ECM 등으로 변환한 이미지에는 적용할 수 없습니다.
@@ -35,7 +35,7 @@ PS1 일본판 **信長の野望リターンズ (SLPS-00423)** 비공식 한국�
    ```
 2. xdeltaUI 같은 도구로 **Track 1** 에 xdelta를 적용합니다. (Patch = xdelta, Source File = 원본 Track 1 BIN, Output File = 새 파일명)
    ```
-   xdelta3 -d -s "Nobunaga no Yabou - Returns (Japan) (Track 1).bin" Nobunaga_no_Yabou_Returns_PS1_KO_v1.0.xdelta "Nobunaga no Yabou - Returns (Korean) (Track 1).bin"
+   xdelta3 -d -s "Nobunaga no Yabou - Returns (Japan) (Track 1).bin" Nobunaga_no_Yabou_Returns_PS1_KO_v1.1.xdelta "Nobunaga no Yabou - Returns (Korean) (Track 1).bin"
    ```
 3. Track 2~8(음악)은 원본을 그대로 씁니다. 결과 파일을 원본과 같은 폴더에 두세요.
 4. 원본 `.cue` 를 복사해 이름을 바꾸고, 첫 번째 `FILE "..."` 줄만 새 Track 1 파일명으로 고칩니다.
@@ -60,6 +60,7 @@ PS1 일본판 **信長の野望リターンズ (SLPS-00423)** 비공식 한국�
 - 원본 → xdelta → 결과가 바이트 단위로 같고, 바뀐 섹터의 오류 검사도 통과했습니다.
 - 에뮬레이터에서 치트를 써 가며 모든 명령, 전투, 재해, 저장과 불러오기, 2인 플레이, 통일·사망 결말과 영상을 확인했습니다. 일부 결말·재해·경고 문구는 게임 함수를 직접 불러 화면에 띄워 확인했습니다.
 - 새 게임부터 노부나가의 통일, 2인 플레이 신겐의 통일, 두 다이묘의 패망까지 자동 조작으로 이어서 진행했습니다. 병사와 군량 등은 치트로 바꿨으며, 치트 없이 끝까지 플레이하지는 않았습니다.
+- 무작위로 명령을 내리는 여러 해 진행, 노부나가의 사망, 저장한 카드로 이어 하기도 확인했습니다.
 - 메모리 카드 2개를 함께 꽂은 화면은 실제로 확인했고, 카드 손상·빠짐 같은 드문 오류 문구는 창을 강제로 띄워 확인했습니다.
 - 위 해시와 같은 이미지에만 적용하세요.
 - **PS1 실기에서는 확인하지 않았습니다.**

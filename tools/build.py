@@ -24,6 +24,7 @@ def pack(a):
     b=bytearray()
     for r in range(15): b+=sum(1<<(15-x) for x in range(16) if a[r,x]).to_bytes(2,'big')
     return bytes(b)
+small=set()   # 9픽셀 이하 이름표 칸 : 창에서도 굵게 하지 않음
 def new(g):
     if g in G: i=G.index(g)
     else: i=len(G);G.append(g)
@@ -51,7 +52,9 @@ def tile(t,cells):
             a=np.array(im)>0;q=np.where(a.any(0))[0];w=q[-1]-q[0]+1
         y=np.where(a.any(1))[0];h=y[-1]-y[0]+1
         o=np.zeros((15,W),bool);X=(W-w)//2;Y=(15-h+1)//2;o[Y:Y+h,X:X+w]=a[y[0]:y[-1]+1,q[0]:q[-1]+1]
-        return b''.join(new(pack(o[:,i:i+16])) for i in range(0,W,16)),n
+        T=[pack(o[:,i:i+16]) for i in range(0,W,16)]
+        if n<=9: small.update(T)
+        return b''.join(new(x) for x in T),n
     raise SystemExit('이름표 넘침 '+t)
 TL={}
 def enc(s):
@@ -69,7 +72,7 @@ def enc(s):
         else: o+=c.replace('·','・').encode('cp932')
     return bytes(o)
 # ---- 블록 배치 : [코드][문자열][글꼴]
-O,R=txt.rows();blk=bytearray(0x100);at={}
+O,R=txt.rows();blk=bytearray(0x240);at={}
 def put(b,al=4):
     while len(blk)%al: blk.append(0)
     if b not in at: at[b]=len(blk)+HI;blk.extend(b)
@@ -119,9 +122,10 @@ x=w32(0x80030e68-B);p32(0x80030e68-B,w32(0x80030e6c-B));p32(0x80030e6c-B,x)
 while len(blk)%4: blk.append(0)
 FONT=len(blk)+HI
 for g in G: blk+=g
+FLAG=len(blk)+HI;blk+=bytes(g in small for g in G)
 assert len(blk)<=0x7000 and len(blk)+0x80<=ADD,hex(len(blk))
 hl=lambda a:((a+0x8000)>>16&0xffff,((a&0xffff)^0x8000)-0x8000)
-h,l=hl(FONT)
+h,l=hl(FONT);fh,fl=hl(FLAG)
 c=asm(f'''addiu $sp,$sp,-0x18
 sw $ra,0x14($sp)
 sw $s0,0x10($sp)
@@ -140,6 +144,11 @@ ori $t0,$zero,188
 mult $v0,$t0
 mflo $v0
 addu $v0,$v0,$v1
+lui $t0,0x{fh:x}
+addu $t0,$t0,$v0
+lbu $t0,{fl}($t0)
+nop
+sb $t0,0x3c($s0)
 sll $v1,$v0,5
 sll $v0,$v0,1
 subu $v0,$v1,$v0
@@ -148,14 +157,13 @@ addiu $a1,$a1,{l}
 b copy
 addu $a1,$a1,$v0
 krom: jal 0x8003d468
-nop
+sb $zero,0x3c($s0)
 addiu $v1,$zero,-1
 beq $v0,$v1,out
 move $a1,$v0
 copy: move $a0,$s0
 jal 0x8003d5e8
 ori $a2,$zero,0x1e
-sb $zero,0x3c($s0)
 sb $zero,0x3d($s0)
 out: lw $ra,0x14($sp)
 lw $s0,0x10($sp)
@@ -163,6 +171,46 @@ jr $ra
 addiu $sp,$sp,0x18
 ''',HI);assert len(c)<=0x100;blk[:len(c)]=c
 D[0x8002375c-B:0x8002375c-B+8]=asm('j 0x%x\nnop'%HI,0x8002375c)
+# ---- 굵기 : 원본은 창 글자를 오른쪽·아래로 겹쳐 그려 한글 획 사이가 메워짐 → 1픽셀 틈은 남기고 굵게
+def ld(r,o): return f'''lbu {r},0x{o:x}($t0)
+nop
+sll {r},{r},8
+lbu $t7,0x{o+1:x}($t0)
+nop
+or {r},{r},$t7
+'''
+def body(w):
+    n=2 if w else 1
+    g=lambda r,o: ld(r,o) if w else f'lbu {r},0x{o:x}($t0)\nnop\nsll {r},{r},8\n'
+    p='srl $t7,$t1,8\nsb $t7,0($t0)\n'+('sb $t1,1($t0)\n' if w else '')
+    return f'''move $t0,$a0
+ori $t9,$zero,16
+h{n}: {g('$t1',0)}srl $t3,$t1,1
+sll $t4,$t1,1
+nor $t4,$t4,$zero
+and $t3,$t3,$t4
+or $t1,$t1,$t3
+{p}addiu $t9,$t9,-1
+bnez $t9,h{n}
+addiu $t0,$t0,{n}
+move $t0,$a0
+ori $t9,$zero,16
+move $t5,$zero
+{g('$t6',0)}v{n}: {g('$t2',n)}nor $t4,$t2,$zero
+and $t4,$t4,$t5
+or $t1,$t6,$t4
+{p}move $t5,$t6
+move $t6,$t2
+addiu $t9,$t9,-1
+bnez $t9,v{n}
+addiu $t0,$t0,{n}
+jr $ra
+nop
+'''
+BOLD=HI+0xc0;assert len(c)<=0xc0
+c=asm('lbu $v0,0x3c($a0)\nnop\nbeqz $v0,go\nnop\njr $ra\nnop\ngo: beqz $a2,narrow\nnop\n'+body(1)+'narrow: '+body(0),BOLD)
+assert len(c)<=0x240-0xc0,hex(len(c));blk[0xc0:0xc0+len(c)]=c
+c=asm(f'jal 0x{BOLD:x}\nmove $s3,$a2'+'\nnop'*7,0x80023bbc);assert len(c)==0x24;D[0x80023bbc-B:0x80023be0-B]=c
 # ---- 시작 코드 : 덧붙인 블록을 높은 메모리로 복사하고 원래 시작점으로
 n=(len(blk)+3)//4*4;ent=APP
 sh,sl=hl(APP+0x40);dh,dl=hl(HI)
