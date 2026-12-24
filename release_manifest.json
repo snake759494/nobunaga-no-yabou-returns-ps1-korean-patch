@@ -1,16 +1,16 @@
 {
-  "version": "v1.1",
+  "version": "v1.2",
   "game": "Nobunaga no Yabou - Returns (Japan) SLPS-00423",
   "patches": [
     {
       "source_name": "Nobunaga no Yabou - Returns (Japan) (Track 1).bin",
       "result_name": "Nobunaga no Yabou - Returns (Korean) (Track 1).bin",
-      "xdelta": "Nobunaga_no_Yabou_Returns_PS1_KO_v1.1.xdelta",
+      "xdelta": "Nobunaga_no_Yabou_Returns_PS1_KO_v1.2.xdelta",
       "xdelta_hash": {
-        "size": 12254772,
-        "md5": "a55fa19aa839c6e93721494f80f5fc42",
-        "sha1": "b24414b21f7776b75c777e309ab81d675a46cc74",
-        "sha256": "6acc29a703f6a14e5fedacb3d18b227e781d194d94e647fd79caff7e473f5486"
+        "size": 12254787,
+        "md5": "b8e48432b3ac9032d6a153d959e5caf6",
+        "sha1": "1e7df6e2b0fc68fa8cbc3316c0a1126c39a1db6b",
+        "sha256": "fa46180e6568a00e9a99a4ea3cb408dd38f1bb49df550280f4b17b38b8974eb8"
       },
       "source": {
         "size": 57591072,
@@ -20,9 +20,9 @@
       },
       "result": {
         "size": 57591072,
-        "md5": "4bee7062599c102ec36bd161ef5b7183",
-        "sha1": "5174a9d453df65c110c0d09a9477a2b7a1748cd0",
-        "sha256": "9bf99cadb417843f53fc4c0c969f6c647ea862fbdba3896abbb938904456c1d8"
+        "md5": "03f05640a634c95c90c2ee284159b4a2",
+        "sha1": "66828f52893504c6fa7ac020d1735403f735855e",
+        "sha256": "c82f9027974f8493a3a37b5fba2762d6ed6a46a9c45957a34ccd89d55e63bc49"
       }
     }
   ]
